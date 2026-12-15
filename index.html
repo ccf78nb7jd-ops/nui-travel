@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ぬいの旅じたく</title>
+    <style>
+      #dots,
+      #ends,
+      #ticket,
+      #scale {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      #dots {
+        margin: 18px auto 34px;
+        width: 88%;
+      }
+      #dots i {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #e2dfd2;
+      }
+      #dots .done {
+        background: #518e89;
+      }
+      #dots .here {
+        outline: 2px solid #bc7947;
+        outline-offset: 3px;
+        background: #f1c590;
+      }
+      #ticket {
+        padding: 9px 16px;
+        background: #e0efeb;
+        border-radius: 12px 12px 0 0;
+        border-bottom: 2px dashed #fffdf2;
+        font-size: 14px;
+        letter-spacing: 0.08em;
+      }
+      #ticket span + span {
+        font-size: 22px;
+      }
+      #question {
+        display: grid;
+        place-items: center;
+        min-height: 145px;
+        margin: 0 0 34px;
+        background: #f2f6ee;
+        border-radius: 0 0 12px 12px;
+        padding: 12px;
+        font-size: clamp(18px, 5vw, 22px);
+      }
+      #ends {
+        align-items: end;
+        font-weight: bold;
+        font-size: clamp(13px, 3.7vw, 16px);
+        color: #276962;
+        text-align: left;
+      }
+      #right {
+        color: #99542b;
+        text-align: right;
+      }
+      #ends span {
+        max-width: 46%;
+      }
+      #scale {
+        background: linear-gradient(90deg, #599993, #dfdac7, #ce8956) center/80%
+          3px no-repeat;
+        margin: 10px 0;
+      }
+      #scale button {
+        background: transparent;
+        border: none;
+        height: 64px;
+        width: 20%;
+        display: grid;
+        place-items: center;
+        padding: 0;
+      }
+      #scale button:before {
+        content: "";
+        box-sizing: border-box;
+        width: var(--size);
+        height: var(--size);
+        border-radius: 50%;
+        background: var(--tone);
+        border: 3px solid #fffdf2;
+        box-shadow: 0 0 0 1px var(--tone);
+      }
+      #scale button[aria-pressed="true"]:before {
+        content: "✓";
+        display: grid;
+        place-items: center;
+        color: white;
+        background: #345653;
+        outline: 2px solid #345653;
+      }
+      #scale button:disabled {
+        opacity: 1;
+      }
+      #story {
+        white-space: pre-line;
+        text-align: left;
+        line-height: 1.95;
+        font-size: 16px;
+        padding: 0 6px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #e1eff0 radial-gradient(#c7dede 1px, transparent 1px) 0
+          0/18px 18px;
+        color: #425c58;
+        font:
+          16px "Hiragino Maru Gothic ProN",
+          "Yu Gothic",
+          sans-serif;
+        text-align: center;
+      }
+      main {
+        width: min(94%, 480px);
+        margin: 4vh auto;
+        padding: 9px;
+        background: #fffcf2;
+        border-radius: 26px;
+        box-shadow: 0 10px 35px #41646722;
+      }
+      section {
+        padding: 24px 5%;
+        border: 1px dashed #cbbfa6;
+        border-radius: 19px;
+      }
+      small {
+        color: #916340;
+        letter-spacing: 0.2em;
+        font: bold 12px Georgia;
+      }
+      h1,
+      h2 {
+        font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+        letter-spacing: 0.04em;
+      }
+      h1 {
+        font-size: clamp(29px, 8vw, 43px);
+        margin: 14px 0 6px;
+      }
+      h2 {
+        font-size: 22px;
+      }
+      p {
+        font-size: 14px;
+        line-height: 1.7;
+      }
+      svg {
+        width: 100%;
+        max-height: 40vh;
+        margin: 14px auto;
+      }
+      button,
+      input,
+      a {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      a {
+        display: block;
+        width: 100%;
+        border: 1px solid #bad1cc;
+        border-radius: 14px;
+        padding: 14px 2px;
+        background: white;
+        cursor: pointer;
+        text-decoration: none;
+        touch-action: manipulation;
+      }
+      .primary {
+        margin: 16px auto 10px;
+        background: #397774;
+        border: none;
+        border-radius: 30px;
+        color: white;
+        font-weight: bold;
+        letter-spacing: 0.08em;
+        box-shadow: 0 4px #295b58;
+      }
+      .primary:after {
+        content: "›";
+        float: right;
+        margin-right: 18px;
+      }
+      .primary:before {
+        content: "";
+        float: left;
+        width: 26px;
+      }
+      button:disabled {
+        opacity: 0.42;
+        cursor: default;
+      }
+      .back {
+        border: none;
+        background: none;
+        font-size: 14px;
+        text-decoration: underline;
+      }
+      input {
+        display: block;
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #c9d6ce;
+        border-radius: 12px;
+        margin: 10px 0 22px;
+        background: white;
+      }
+      label {
+        display: block;
+        text-align: left;
+      }
+      #photo {
+        width: 130px;
+        height: 130px;
+        border-radius: 50%;
+        object-fit: cover;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 7px;
+        margin: 14px 0;
+      }
+      .grid button {
+        font-size: clamp(12px, 3.6vw, 16px);
+      }
+      #places button {
+        padding: 32px 0;
+      }
+      [aria-pressed="true"] {
+        background: #d2ebe6;
+        border-color: #34716b;
+        font-weight: bold;
+      }
+      [aria-pressed="true"]:before {
+        content: "✓ ";
+      }
+      b {
+        color: #99542b;
+        margin-left: 4px;
+      }
+      progress,
+      #card {
+        width: 100%;
+        accent-color: #397774;
+      }
+      #card {
+        border-radius: 12px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 500px) {
+        main {
+          margin: 2vh auto;
+        }
+        section {
+          padding: 18px 4%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section id="s0">
+        <small>✦　NUI TRAVEL　✦</small>
+        <h1>ぬいの旅じたく</h1>
+        あなたのぬいと、どこへ行こう。
+        <svg
+          viewBox="0 0 400 320"
+          role="img"
+          aria-label="海辺でトランクに座るくまのぬいぐるみ"
+        >
+          <defs>
+            <clipPath id="arch">
+              <rect x="16" y="8" width="368" height="295" rx="140" />
+            </clipPath>
+            <linearGradient id="sky" x2="0" y2="1">
+              <stop stop-color="#abdbe6" />
+              <stop offset=".65" stop-color="#fff0d3" />
+            </linearGradient>
+            <filter id="grain">
+              <feTurbulence baseFrequency=".62" numOctaves="3" />
+            </filter>
+          </defs>
+          <g clip-path="url(#arch)">
+            <path fill="url(#sky)" d="M0 0H400V320H0Z" />
+            <circle cx="297" cy="85" r="32" fill="#ffd18b" />
+            <path
+              fill="#fffdf1"
+              d="M0 104q18-30 49-20q28-48 59 0q26-5 33 20ZM266 120q7-18 27-13q27-33 50-4q30-9 46 17Z"
+            />
+            <path
+              fill="#8bb6a0"
+              d="M0 115Q40 120 120 176H233Q360 108 400 133V205H0Z"
+            />
+            <path fill="#7bbfc6" d="M0 172H400V300H0Z" />
+            <path fill="#f0d7ad" d="M0 220Q100 260 400 217V320H0Z" />
+            <path
+              stroke="#fff6db"
+              stroke-width="3"
+              fill="none"
+              d="M37 194h45m-28 13h45m210-22h30m-35 24h53M0 218Q100 258 400 215"
+            />
+            <path fill="#fff" d="M65 177l20-32v32zm24 0v-23l13 23z" />
+            <path fill="#ad6342" d="M61 180h44l-7 6H68Z" />
+            <ellipse
+              cx="203"
+              cy="284"
+              rx="123"
+              ry="12"
+              fill="#b58d65"
+              opacity=".44"
+            />
+          </g>
+          <g stroke="#754b36" stroke-width="3" stroke-linejoin="round">
+            <rect
+              x="98"
+              y="202"
+              width="204"
+              height="81"
+              rx="13"
+              fill="#bd754b"
+            />
+            <rect
+              x="98"
+              y="202"
+              width="204"
+              height="28"
+              rx="9"
+              fill="#df9a61"
+            />
+            <path fill="#915337" d="M123 203h14v79h-14zM263 203h14v79h-14z" />
+            <path fill="#ffd583" d="M119 225h22v13h-22zM259 225h22v13h-22z" />
+            <rect
+              x="173"
+              y="242"
+              height="15"
+              width="54"
+              rx="6"
+              fill="#754b36"
+            />
+            <g fill="#daa16b">
+              <ellipse cx="200" cy="169" rx="57" ry="49" />
+              <ellipse
+                cx="146"
+                cy="172"
+                rx="19"
+                ry="32"
+                transform="rotate(30 146 172)"
+              />
+              <ellipse
+                cx="254"
+                cy="172"
+                rx="19"
+                ry="32"
+                transform="rotate(-30 254 172)"
+              />
+              <ellipse cx="159" cy="209" rx="24" ry="29" />
+              <ellipse cx="241" cy="209" rx="24" ry="29" />
+              <circle cx="149" cy="74" r="24" />
+              <circle cx="251" cy="74" r="24" />
+              <path
+                fill="#508e8b"
+                d="M155 138q45 20 90 0l-5 16-17 7 16 20-20 7-12-25q-42 0-52-25Z"
+              />
+              <rect x="135" y="58" width="130" height="96" rx="48" />
+            </g>
+            <path
+              stroke-dasharray="3 4"
+              stroke-width="1.5"
+              fill="none"
+              d="M200 60v43M105 269h190"
+            />
+            <g fill="#ffe4bc" stroke="none">
+              <ellipse cx="159" cy="211" rx="14" ry="17" />
+              <ellipse cx="241" cy="211" rx="14" ry="17" />
+              <ellipse cx="200" cy="122" rx="23" ry="18" />
+            </g>
+            <g fill="#51392b" stroke="none">
+              <circle cx="172" cy="106" r="5" />
+              <circle cx="228" cy="106" r="5" />
+              <ellipse cx="200" cy="115" rx="7" ry="5" />
+            </g>
+            <path
+              fill="none"
+              stroke-width="2"
+              d="M200 119v6q-5 6-10 0m10 0q5 6 10 0"
+            />
+          </g>
+          <path
+            fill="#fff"
+            stroke="#52888b"
+            stroke-width="2"
+            d="M299 49l76-30-31 52-11-20-34-2 76-30-42 32"
+          />
+          <path
+            fill="none"
+            stroke="#52888b"
+            stroke-dasharray="5 5"
+            stroke-width="2"
+            d="M20 65Q43 5 75 36T48 46Q65 5 160 25T308 51"
+          />
+          <rect
+            x="30"
+            y="32"
+            width="340"
+            height="250"
+            filter="url(#grain)"
+            opacity=".13"
+            clip-path="url(#arch)"
+          />
+        </svg>
+        <button class="primary" onclick="go(1)">旅じたくをはじめる</button>
+        <p>全12問・ 1〜2分　・　写真なしでも遊べます</p>
+      </section>
+      <section id="s1" hidden>
+        <small>01 / 04</small>
+        <h2>旅のおともを紹介してね</h2>
+        <label
+          >ぬいのお名前<input
+            id="name"
+            maxlength="20"
+            placeholder="ぬいちゃん"
+            autocomplete="off"
+        /></label>
+        <label
+          >ぬいの写真（任意）<input type="file" id="file" accept="image/*"
+        /></label>
+        <img id="photo" alt="登録写真" hidden />
+        <p id="notice" role="status">写真と名前は端末内だけで処理します。</p>
+        <button class="primary" id="start" onclick="go(2)">旅先を選ぶ</button
+        ><button class="back" onclick="go(0)">戻る</button>
+      </section>
+      <section id="s2" hidden>
+        <small>02 / 04</small>
+        <h2>どこへ行こう？</h2>
+        <div class="grid" id="places"></div>
+        <button class="primary" id="toQuiz" disabled onclick="go(3)">
+          診断をはじめる</button
+        ><button class="back" onclick="go(1)">戻る</button>
+      </section>
+      <section id="s3" hidden>
+        <small id="count"></small>
+        <div id="dots" aria-hidden="true"></div>
+        <div id="ticket"><span id="destination"></span><span>✈</span></div>
+        <h2 id="question" aria-live="polite"></h2>
+        <div id="ends"><span id="left"></span><span id="right"></span></div>
+        <div id="scale" role="group" aria-labelledby="question"></div>
+        <p>真ん中は「どちらともいえない」<br />タップすると次に進みます</p>
+        <button class="back" id="prev">← 戻る</button>
+      </section>
+      <section id="s4" hidden>
+        <small>04 / 04</small>
+        <h2>ふたりの旅タイプ</h2>
+        <canvas id="canvas" width="1080" height="1350" hidden></canvas
+        ><img id="card" alt="" />
+        <p id="story"></p>
+        <a class="primary" download="nui-travel.png" id="save"
+          >結果画像を保存（PNG）</a
+        >
+        <p>iPhoneでは画像を長押しして「写真に保存」もできます。</p>
+        <a id="share" target="_blank" rel="noopener noreferrer"
+          >X で結果をシェア</a
+        >
+        <p>
+          写真と名前は投稿文に含まれません。<br />画像は保存後、ご自身で添付してください。
+        </p>
+        <button class="back" onclick="go(3)">回答を見直す</button
+        ><button onclick="location.reload()">最初から遊ぶ</button>
+      </section>
+    </main>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      let place = "",
+        pic = null;
+      const places = ["海辺の街", "山・自然", "街歩き", "温泉"];
+      function go(n) {
+        for (let i = 0; i < 5; i++) $("s" + i).hidden = i !== n;
+        if (n === 3) showQuestion();
+        window.scrollTo(0, 0);
+      }
+      $("file").onchange = async () => {
+        const file = $("file").files[0];
+        if (!file) return;
+        $("start").disabled = $("file").disabled = true;
+        $("notice").textContent = "写真を読み込んでいます…";
+        const url = URL.createObjectURL(file);
+        try {
+          const im = new Image();
+          im.src = url;
+          await im.decode();
+          pic = document.createElement("canvas");
+          pic.width = pic.height = 600;
+          const size = Math.min(im.width, im.height);
+          pic
+            .getContext("2d")
+            .drawImage(
+              im,
+              (im.width - size) / 2,
+              (im.height - size) / 2,
+              size,
+              size,
+              0,
+              0,
+              600,
+              600,
+            );
+          $("photo").src = pic.toDataURL();
+          $("photo").hidden = false;
+          $("notice").textContent = "写真と名前は端末内だけで処理します。";
+        } catch {
+          pic = null;
+          $("photo").hidden = true;
+          $("notice").textContent =
+            "読み込めませんでした。JPEGかPNGをお試しください。";
+        } finally {
+          URL.revokeObjectURL(url);
+          $("file").value = "";
+          $("start").disabled = $("file").disabled = false;
+        }
+      };
+      places.forEach((p) => {
+        const b = document.createElement("button");
+        b.textContent = p;
+        b.onclick = () => {
+          place = p;
+          for (const el of $("places").children)
+            el.setAttribute("aria-pressed", el === b);
+          $("toQuiz").disabled = false;
+        };
+        $("places").append(b);
+      });
+      const questions = [
+        ["旅行中、ぬいの写真は？", "たくさん撮る", "つい撮り忘れる"],
+        ["旅行のスケジュールは？", "しっかり計画", "その日の気分"],
+        ["ぬいのお洋服は？", "旅先に合わせる", "いつものお気に入り"],
+        ["旅先で知らない路地を発見！", "入ってみたい", "予定通り進みたい"],
+        ["ご当地限定スイーツを発見！", "お腹いっぱいでも食べる", "また今度"],
+        ["ホテルに到着！まずは？", "ぬいの撮影会", "一緒にごろごろ"],
+        ["ぬい用の荷物は？", "念には念を", "必要最低限"],
+        ["お土産屋さんでは？", "ついつい長居", "サクッと見る"],
+        ["旅先での朝は？", "早起きして出発", "チェックアウトぎりぎり"],
+        ["カフェを選ぶ決め手は？", "写真映え", "メニューの魅力"],
+        ["旅先でぬいサイズの小物を発見！", "連れて帰る", "眺めて満足"],
+        ["旅行中に気になるのは？", "ぬいが快適かどうか", "次はどこに行こうか"],
+      ];
+      // 正の番号は左寄り、負は右寄り。先頭が同点時の代表質問。
+      const types = [
+        [
+          "思い出コレクター",
+          "思い出",
+          "#93c9e2",
+          [1, 6, 10],
+          "シャッターチャンスは、だいたい全部。",
+          "ぬいと一緒なら、何気ない街角も特別な撮影スポット。\n気づけば自分の写真より、ぬいの写真のほうが多くなっていませんか？\n帰宅後も、写真を見返すたびに何度でも旅行を楽しめるあなたです。",
+          "たまには一緒に写ろうね。",
+        ],
+        [
+          "寄り道の冒険家",
+          "冒険",
+          "#9bbc98",
+          [4, -2, -12],
+          "予定になかった場所ほど、思い出に残る。",
+          "気になる路地、見慣れない看板、偶然見つけた小さなお店。\n好奇心の向くままに歩いているうちに、目的地とは違う場所にたどり着くことも。\nあなたとぬいの旅には、いつも小さな発見が待っています。",
+          "ところで、ここはどこ？",
+        ],
+        [
+          "ご当地グルメ探検隊",
+          "グルメ",
+          "#efb081",
+          [5, -10],
+          "旅の予定は、胃袋と相談。",
+          "旅行が決まったら、まずは現地のおいしいものをチェック。\nご当地グルメに限定スイーツ。ぬいを隣に並べれば、おいしさも楽しさも倍増です。\nお腹いっぱいのはずなのに、気づけば次のお店を探しているあなたです。",
+          "ひとくち、ちょうだい？",
+        ],
+        [
+          "のんびり癒やし旅",
+          "癒やし",
+          "#c3b4df",
+          [-6, -9, -2],
+          "何もしないって、最高の贅沢。",
+          "朝はゆっくり起きて、おいしいものを食べて、ぬいと一緒にごろごろ。\n観光地を全部回れなくても、一緒に過ごせたらそれで大満足。\n忙しい毎日を忘れて、ふたりだけの時間を楽しむのが上手なあなたです。",
+          "あと5分だけ、このままで。",
+        ],
+        [
+          "おしゃれ旅スタイリスト",
+          "おしゃれ",
+          "#e4aab6",
+          [3, 11, 10],
+          "旅先が決まった。さて、何着せよう？",
+          "海にはマリンコーデ、温泉には浴衣。季節や旅先に合わせたおしゃれも、旅行の楽しみのひとつ。\n自分の服はすぐ決まったのに、ぬいの服はなかなか決まらない。\nそんなあなたは、ぬい専属の名スタイリストです。",
+          "今日も、かわいくしてくれてありがとう。",
+        ],
+        [
+          "旅じたくの達人",
+          "準備",
+          "#8bcfba",
+          [2, 7, -4],
+          "旅行は、準備しているときから楽しい。",
+          "行きたい場所、移動時間、撮影スポット、持ち物リスト。\n旅の計画を立てているだけで、もう一度旅行したような気分に。\nあなたの丁寧な準備のおかげで、ぬいも安心して旅を楽しめそうです。",
+          "ちゃんと席、あるかな？",
+        ],
+        [
+          "おみやげハンター",
+          "おみやげ",
+          "#e6bf60",
+          [8, 11],
+          "このサイズ、うちのぬいにぴったりでは？",
+          "旅先でも、ついつい探してしまうのはぬいサイズの小物たち。\nご当地限定という言葉にも、ちょっぴり弱いあなた。\n帰りのバッグが行きより重いのは、楽しい思い出がたくさん増えた証拠です。",
+          "また、おともだちが増えたね。",
+        ],
+        [
+          "ぬいファースト",
+          "ぬい愛",
+          "#d8b898",
+          [12, 7],
+          "主役はもちろん、うちのぬい。",
+          "暑くないかな、汚れないかな、バッグの中は窮屈じゃないかな。\n自分のことはさておき、いつだってぬいのことが気になるあなた。\n大切なぬいと一緒にいられることが、何よりの旅の楽しみです。",
+          "いつも大切にしてくれて、ありがとう。",
+        ],
+      ];
+      function diagnose(values) {
+        const points = (q) => (q > 0 ? 4 - values[q - 1] : values[-q - 1]);
+        const scores = types.map(
+          (t) =>
+            (t[3].reduce((s, q) => s + points(q), 0) * 100) / (4 * t[3].length),
+        );
+        const direct = types.map((t) => points(t[3][0]));
+        const seed = values.reduce(
+          (h, v) => Math.imul(h ^ v, 16777619) >>> 0,
+          2166136261,
+        );
+        const tied = scores
+          .map((_, i) => i)
+          .filter((i) => scores[i] === Math.max(...scores));
+        const best = Math.max(...tied.map((i) => direct[i]));
+        const finalists = tied.filter((i) => direct[i] === best);
+        return {
+          winner: finalists[seed % finalists.length],
+          scores: scores.map(Math.round),
+        };
+      }
+      let step = 0;
+      const answers = [];
+      const choices = [
+        "#428782",
+        "#88b8af",
+        "#c6bdab",
+        "#e5b18c",
+        "#c28155",
+      ].map((color, i) => {
+        const b = document.createElement("button");
+        b.style.setProperty("--tone", color);
+        b.style.setProperty("--size", 30 + Math.abs(i - 2) * 7 + "px");
+        b.onclick = () => {
+          answers[step] = i;
+          choices.forEach((el, j) => {
+            el.disabled = true;
+            el.setAttribute("aria-pressed", j === i);
+          });
+          $("prev").disabled = true;
+          setTimeout(() => {
+            $("prev").disabled = false;
+            if (step === questions.length - 1) result();
+            else {
+              step++;
+              showQuestion();
+            }
+          }, 260);
+        };
+        $("scale").append(b);
+        return b;
+      });
+      $("prev").onclick = () => {
+        if (step === 0) go(2);
+        else {
+          step--;
+          showQuestion();
+        }
+      };
+      function showQuestion() {
+        const [q, l, r] = questions[step];
+        $("count").textContent =
+          "QUESTION " + String(step + 1).padStart(2, "0") + " / 12";
+        $("dots").innerHTML = questions
+          .map(
+            (_, i) =>
+              '<i class="' +
+              (i === step ? "here" : i < step ? "done" : "") +
+              '"></i>',
+          )
+          .join("");
+        $("destination").textContent = place + "への旅";
+        $("question").textContent = q;
+        $("left").textContent = l;
+        $("right").textContent = r;
+        choices.forEach((b, i) => {
+          b.disabled = false;
+          b.setAttribute("aria-pressed", answers[step] === i);
+          b.setAttribute(
+            "aria-label",
+            [
+              l,
+              "やや「" + l + "」寄り",
+              "どちらともいえない",
+              "やや「" + r + "」寄り",
+              r,
+            ][i],
+          );
+        });
+      }
+      function result() {
+        const { winner, scores } = diagnose(answers);
+        const [title, , color, , catchphrase, story, quote] = types[winner];
+        const name = $("name").value.trim() || "ぬいちゃん";
+        const c = $("canvas"),
+          x = c.getContext("2d");
+        const ink = "#334f4b",
+          paper = "#fffcf3";
+        function rect(left, top, w, h, fill) {
+          x.fillStyle = fill;
+          x.fillRect(left, top, w, h);
+        }
+        function circle(a, b, r, fill) {
+          x.fillStyle = fill;
+          x.beginPath();
+          x.arc(a, b, r, 0, 2 * Math.PI);
+          x.fill();
+        }
+        function label(s, y, size, max = 900, a = 540, bold = false) {
+          x.fillStyle = ink;
+          x.textAlign = "center";
+          x.font = (bold ? "bold " : "") + size + "px sans-serif";
+          x.fillText(s, a, y, max);
+        }
+        rect(0, 0, 1080, 1350, color);
+        rect(26, 26, 1028, 1298, paper);
+        x.save();
+        x.strokeStyle = color;
+        x.lineWidth = 4;
+        x.setLineDash([12, 10]);
+        x.strokeRect(48, 48, 984, 1254);
+        x.restore();
+        label("✦　ぬいの旅じたく　✦", 122, 42, 750, 540, true);
+        circle(540, 337, 187, color);
+        circle(540, 337, 177, paper);
+        x.save();
+        circle(540, 337, 169, "#f1e6d4");
+        x.clip();
+        if (pic) x.drawImage(pic, 371, 168, 338, 338);
+        else {
+          for (const a of [464, 616]) circle(a, 267, 43, "#bd8656");
+          circle(540, 353, 115, "#dca770");
+          for (const a of [495, 585]) circle(a, 345, 9, "#50372b");
+          circle(540, 385, 40, "#ffe6bd");
+          circle(540, 371, 13, "#50372b");
+          x.strokeStyle = "#50372b";
+          x.lineWidth = 4;
+          x.beginPath();
+          x.arc(540, 382, 15, 0, Math.PI);
+          x.stroke();
+        }
+        x.restore();
+        x.save();
+        x.translate(856, 362);
+        x.rotate(-0.16);
+        x.strokeStyle = ink;
+        x.lineWidth = 3;
+        x.beginPath();
+        x.arc(0, 0, 117, 0, Math.PI * 2);
+        x.stroke();
+        x.setLineDash([5, 7]);
+        x.beginPath();
+        x.arc(0, 0, 105, 0, Math.PI * 2);
+        x.stroke();
+        label("NUI TRAVEL", -38, 22, 155, 0, true);
+        label(place, 17, 36, 176, 0, true);
+        label("✦　✈　✦", 66, 26, 140, 0);
+        x.restore();
+        label(name + "との旅行タイプ", 574, 38);
+        label(title, 674, 76, 920, 540, true);
+        label(catchphrase, 744, 39, 918);
+        rect(95, 790, 890, 2, color);
+        types.forEach((t, i) => {
+          const a = 92 + (i % 2) * 464,
+            b = 855 + Math.floor(i / 2) * 60;
+          label(t[1], b, 31, 129, a + 65, true);
+          rect(a + 145, b - 23, 184, 20, "#e9e5da");
+          rect(a + 145, b - 23, (184 * scores[i]) / 100, 20, color);
+          label(scores[i] + "%", b, 30, 88, a + 381);
+        });
+        rect(90, 1080, 900, 143, color + "55");
+        label(name + "からのひとこと", 1130, 32, 830);
+        label("「" + quote + "」", 1193, 42, 850, 540, true);
+        label("#ぬいの旅じたく", 1280, 31);
+        $("story").textContent = story;
+        $("card").alt = [
+          name,
+          place,
+          title,
+          catchphrase,
+          ...types.map((t, i) => t[1] + scores[i] + "%"),
+          name + "からのひとこと",
+          quote,
+        ].join("、");
+        $("save").href = $("card").src = c.toDataURL("image/png");
+        $("share").href =
+          "https://twitter.com/intent/tweet?text=" +
+          encodeURIComponent(
+            "ぬいとの旅行タイプは「" +
+              title +
+              "」でした！\n" +
+              catchphrase +
+              "\n#ぬいの旅じたく\nhttps://ccf78nb7jd-ops.github.io/nui-travel/",
+          );
+        go(4);
+      }
+    </script>
+  </body>
+</html>
